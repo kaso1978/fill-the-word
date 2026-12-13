@@ -175,9 +175,14 @@ html,body{height:100%;overflow:hidden}
             <span style="font-size:15.5px;font-weight:700;color:var(--muted);letter-spacing:.02em">{{ todayDate }}</span>
             <span style="font-size:23px;font-weight:800;letter-spacing:-.02em;color:var(--ink)">{{ greeting }}</span>
           </div>
+          <div style="display:flex;align-items:center;gap:8px;flex:none">
+          <button onClick="{{ openAppShare }}" aria-label="Share the app" title="Share the app" style="width:36px;height:36px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink2);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex:none">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M8 11H6.5A1.5 1.5 0 0 0 5 12.5v7A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H16"/></svg>
+          </button>
           <div aria-label="{{ streakLabel }}" style="display:flex;align-items:center;gap:6px;background:var(--orange-soft);border:1px solid var(--orange);padding:7px 12px;border-radius:99px">
             <span style="display:inline-flex;color:var(--orange-ink)"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 21c3.5 0 6-2.5 6-6 0-3-2-5-3-6 .2 1.5-.6 2.5-1.5 2 .5-2.5-1-4.5-2.5-6-.3 2-1.5 3-2.5 4.5-1 1.5-2.5 3-2.5 5.5 0 3.5 2.5 6 6 6z" fill="currentColor"/></svg></span>
             <span style="font-size:16px;font-weight:800;color:var(--orange-ink)">{{ streak }}</span>
+          </div>
           </div>
         </div>
 
@@ -1027,6 +1032,46 @@ html,body{height:100%;overflow:hidden}
             </div>
           </div>
           <button onClick="{{ doShare }}" style="border:0;background:var(--orange);color:var(--orange-text);font:800 17.5px Figtree,sans-serif;padding:15px;border-radius:14px;cursor:pointer">{{ shareButtonLabel }}</button>
+        </div>
+      </div>
+      </sc-if>
+
+      <!-- APP SHARE SHEET: QR code / copy link / native share. Backdrop and
+           sheet are siblings (badge-modal pattern) so taps inside the sheet
+           don't close it. -->
+      <sc-if value="{{ showAppShare }}">
+      <div onClick="{{ closeAppShare }}" style="position:absolute;inset:0;z-index:25;background:rgba(20,15,6,.5);backdrop-filter:blur(3px)"></div>
+      <div style="position:absolute;inset:0;z-index:26;display:flex;align-items:flex-end;pointer-events:none">
+        <div role="dialog" aria-label="Share Fill the Word" style="width:100%;max-height:100%;overflow-y:auto;background:var(--bg);border-radius:26px 26px 0 0;padding:22px 22px calc(26px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;animation:rise .3s ease both;pointer-events:auto">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+            <div style="display:flex;flex-direction:column;gap:3px;min-width:0">
+              <span style="font-size:20px;font-weight:800;letter-spacing:-.02em;color:var(--ink)">Share Fill the Word</span>
+              <span style="font-size:14.5px;font-weight:700;color:var(--muted);overflow-wrap:anywhere">{{ appShareUrl }}</span>
+            </div>
+            <button onClick="{{ closeAppShare }}" aria-label="Close" style="width:30px;height:30px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink2);font:700 15.5px Figtree,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none">✕</button>
+          </div>
+          <sc-if value="{{ appShareShowQr }}">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px">
+            <div data-qr="app" role="img" aria-label="{{ appShareQrAlt }}" style="{{ appShareQrStyle }}"></div>
+            <span style="font-size:15.5px;font-weight:700;color:var(--muted);text-align:center">Point a phone camera here to open the app</span>
+          </div>
+          </sc-if>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <button onClick="{{ toggleAppShareQr }}" aria-pressed="{{ appShareShowQr }}" style="{{ appShareQrBtnStyle }}">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h1M20 14h1" stroke-linecap="round"/></svg>
+              <span>{{ appShareQrLabel }}</span>
+            </button>
+            <button onClick="{{ copyAppLink }}" style="border:1px solid var(--line);background:var(--card);color:var(--ink);font:800 16px Figtree,sans-serif;padding:14px 16px;border-radius:14px;cursor:pointer;display:flex;align-items:center;gap:12px;text-align:left">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>
+              <span aria-live="polite">{{ appCopyLabel }}</span>
+            </button>
+            <sc-if value="{{ canNativeShare }}">
+            <button onClick="{{ nativeShareApp }}" style="border:0;background:var(--orange);color:var(--orange-text);font:800 16px Figtree,sans-serif;padding:14px 16px;border-radius:14px;cursor:pointer;display:flex;align-items:center;gap:12px;text-align:left">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M8 11H6.5A1.5 1.5 0 0 0 5 12.5v7A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H16"/></svg>
+              <span>Share with…</span>
+            </button>
+            </sc-if>
+          </div>
         </div>
       </div>
       </sc-if>
@@ -4842,7 +4887,7 @@ class Component extends DCLogic {
     version: "KJV", level: 1,
     types: {name:true, verb:true, noun:true, book:false, reference:false},
     game: null, drag: null, hover: null, shake: null, selected: null,
-    complete: false, share: false, shareCopied: false, query: "", testament: "All",
+    complete: false, share: false, shareCopied: false, appShare: false, appShareQr: false, appLinkCopied: false, query: "", testament: "All",
     onboardingVersion: 0, showOnboarding: false, onboardStep: 0,
     // "Add to Home Screen" nudge — see maybeShowInstallNudge()'s comment.
     installAvailable: false, justInstalled: false, onboardInstallOnly: false,
@@ -4989,6 +5034,203 @@ class Component extends DCLogic {
     // local stats. The remote profile itself isn't deleted, just this
     // device's connection to it.
     if (this._sb) this._sb.auth.signOut().catch(() => {});
+  };
+
+  // ---- Share the app (Home's share icon) ----
+  // The app's public home. Inside a Claude Artifact (an iframe on a sandbox
+  // origin) or a file:// preview, location.href isn't something anyone else
+  // can open, so fall back to the GitHub Pages deploy. On a real top-level
+  // https page (the installed PWA, or any future custom domain) use where we
+  // actually are, minus query/hash, so a magic-link token can never leak
+  // into a shared link or QR code.
+  APP_URL = "https://kaso1978.github.io/fill-the-word/";
+  appUrl = () => {
+    try {
+      if (location.protocol === "https:" && window.top === window.self) return location.origin + location.pathname;
+    } catch (e) { /* cross-origin top access — we're framed */ }
+    return this.APP_URL;
+  };
+  openAppShare = () => this.setState({appShare:true, appShareQr:false, appLinkCopied:false});
+  closeAppShare = () => this.setState({appShare:false, appShareQr:false, appLinkCopied:false});
+  toggleAppShareQr = () => this.setState(st => ({appShareQr: !st.appShareQr}));
+  copyAppLink = async () => {
+    const url = this.appUrl();
+    let ok = false;
+    try { await navigator.clipboard.writeText(url); ok = true; } catch (e) {
+      // Older/blocked clipboard API: the legacy execCommand path still works
+      // in most in-app browsers.
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = url; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0";
+        document.body.appendChild(ta); ta.select(); ok = document.execCommand("copy"); ta.remove();
+      } catch (e2) { ok = false; }
+    }
+    this.setState({appLinkCopied: ok ? "yes" : "no"});
+    clearTimeout(this._appCopyTimer);
+    this._appCopyTimer = setTimeout(() => this.setState({appLinkCopied:false}), 2000);
+  };
+  nativeShareApp = async () => {
+    if (!navigator.share) return;
+    try {
+      await navigator.share({title:"Fill the Word", text:"Try Fill the Word — put the missing words back into Bible verses.", url:this.appUrl()});
+      this.closeAppShare();
+    } catch (e) { /* cancelled — leave the sheet open */ }
+  };
+  // QR path for the current URL, memoized (the encoder tries all 8 masks).
+  appQr = () => {
+    const url = this.appUrl();
+    if (this._appQr && this._appQr.url === url) return this._appQr;
+    const m = this.qrMatrix(url);
+    let d = "", size = 0;
+    if (m) {
+      size = m.length;
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (m[y][x]) d += "M" + (x + 4) + " " + (y + 4) + "h1v1h-1z";
+    }
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (size + 8) + ' ' + (size + 8) + '" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path fill="#000" d="' + d + '"/></svg>';
+    this._appQr = {url, d, size, src: "data:image/svg+xml," + encodeURIComponent(svg)};
+    return this._appQr;
+  };
+
+  // Minimal QR Code encoder (byte mode, error-correction level M, versions
+  // 1-10 — plenty for a URL). Written inline rather than vendored or fetched
+  // so the single-file build stays zero-network. Follows the ISO/IEC 18004
+  // layout as in Project Nayuki's reference implementation (MIT).
+  // Returns a square boolean matrix, true = dark module.
+  qrMatrix = (text) => {
+    const data = Array.from(new TextEncoder().encode(text));
+    const ECC_PER_BLOCK = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26];
+    const NUM_BLOCKS = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
+    const rawModules = v => {
+      let r = (16 * v + 128) * v + 64;
+      if (v >= 2) { const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; }
+      return r;
+    };
+    const dataCodewords = v => Math.floor(rawModules(v) / 8) - ECC_PER_BLOCK[v] * NUM_BLOCKS[v];
+    let ver = 1;
+    for (; ver <= 10; ver++) if (4 + (ver < 10 ? 8 : 16) + 8 * data.length <= dataCodewords(ver) * 8) break;
+    if (ver > 10) return null;
+    // Bit stream: byte-mode indicator, length, payload, terminator, padding.
+    const bits = [];
+    const put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    put(4, 4); put(data.length, ver < 10 ? 8 : 16); data.forEach(b => put(b, 8));
+    const cap = dataCodewords(ver) * 8;
+    put(0, Math.min(4, cap - bits.length));
+    put(0, (8 - bits.length % 8) % 8);
+    for (let pad = 0xEC; bits.length < cap; pad ^= 0xEC ^ 0x11) put(pad, 8);
+    const words = [];
+    for (let i = 0; i < bits.length; i += 8) words.push(parseInt(bits.slice(i, i + 8).join(""), 2));
+    // Reed-Solomon error correction over GF(256), then block interleaving.
+    const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; };
+    const eccLen = ECC_PER_BLOCK[ver], nBlocks = NUM_BLOCKS[ver];
+    const div = new Array(eccLen).fill(0); div[eccLen - 1] = 1;
+    for (let i = 0, root = 1; i < eccLen; i++, root = mul(root, 2))
+      for (let j = 0; j < eccLen; j++) { div[j] = mul(div[j], root); if (j + 1 < eccLen) div[j] ^= div[j + 1]; }
+    const rem = dat => {
+      const r = new Array(eccLen).fill(0);
+      dat.forEach(b => { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => { r[i] ^= mul(c, f); }); });
+      return r;
+    };
+    const rawWords = Math.floor(rawModules(ver) / 8);
+    const nShort = nBlocks - rawWords % nBlocks, shortLen = Math.floor(rawWords / nBlocks);
+    const blocks = [];
+    for (let i = 0, k = 0; i < nBlocks; i++) {
+      const dat = words.slice(k, k + shortLen - eccLen + (i < nShort ? 0 : 1));
+      k += dat.length;
+      const ecc = rem(dat);
+      if (i < nShort) dat.push(0);
+      blocks.push(dat.concat(ecc));
+    }
+    const all = [];
+    for (let i = 0; i < blocks[0].length; i++)
+      for (let j = 0; j < blocks.length; j++)
+        if (i !== shortLen - eccLen || j >= nShort) all.push(blocks[j][i]);
+    // Function patterns.
+    const size = ver * 4 + 17;
+    const m = [], fn = [];
+    for (let y = 0; y < size; y++) { m.push(new Array(size).fill(false)); fn.push(new Array(size).fill(false)); }
+    const set = (x, y, d) => { m[y][x] = d; fn[y][x] = true; };
+    for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    [[3, 3], [size - 4, 3], [3, size - 4]].forEach(([cx, cy]) => {
+      for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+        const x = cx + dx, y = cy + dy, d = Math.max(Math.abs(dx), Math.abs(dy));
+        if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, d !== 2 && d !== 4);
+      }
+    });
+    if (ver > 1) {
+      const n = Math.floor(ver / 7) + 2, step = Math.ceil((ver * 4 + 4) / (n * 2 - 2)) * 2;
+      const pos = [6];
+      for (let p = size - 7; pos.length < n; p -= step) pos.splice(1, 0, p);
+      pos.forEach((ax, i) => pos.forEach((ay, j) => {
+        if ((i === 0 && j === 0) || (i === 0 && j === n - 1) || (i === n - 1 && j === 0)) return;
+        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(ax + dx, ay + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+      }));
+    }
+    const bit = (v, i) => ((v >>> i) & 1) !== 0;
+    const drawFormat = mask => {
+      const d = (0 << 3) | mask; // level M = 0b00
+      let r = d;
+      for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+      const b = ((d << 10) | r) ^ 0x5412;
+      for (let i = 0; i <= 5; i++) set(8, i, bit(b, i));
+      set(8, 7, bit(b, 6)); set(8, 8, bit(b, 7)); set(7, 8, bit(b, 8));
+      for (let i = 9; i < 15; i++) set(14 - i, 8, bit(b, i));
+      for (let i = 0; i < 8; i++) set(size - 1 - i, 8, bit(b, i));
+      for (let i = 8; i < 15; i++) set(8, size - 15 + i, bit(b, i));
+      set(8, size - 8, true);
+    };
+    drawFormat(0);
+    if (ver >= 7) {
+      let r = ver;
+      for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+      const b = (ver << 12) | r;
+      for (let i = 0; i < 18; i++) { const a = size - 11 + i % 3, c = Math.floor(i / 3); set(a, c, bit(b, i)); set(c, a, bit(b, i)); }
+    }
+    // Data modules, zig-zagging up and down in two-column strips.
+    for (let right = size - 1, i = 0; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++) {
+        const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - vert : vert;
+        if (!fn[y][x] && i < all.length * 8) { m[y][x] = bit(all[i >>> 3], 7 - (i & 7)); i++; }
+      }
+    }
+    // Try all 8 masks; keep the one with the lowest penalty score.
+    const MASKS = [
+      (x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x, y) => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+      (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0,
+      (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0,
+    ];
+    const applyMask = k => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!fn[y][x] && MASKS[k](x, y)) m[y][x] = !m[y][x]; };
+    const penalty = () => {
+      let p = 0, dark = 0;
+      const lines = [];
+      for (let i = 0; i < size; i++) { lines.push(m[i]); lines.push(m.map(row => row[i])); }
+      const finder = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0];
+      lines.forEach(line => {
+        for (let i = 0, run = 1; i < size; i++) {
+          if (i > 0 && line[i] === line[i - 1]) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1;
+        }
+        for (let i = -4; i < size; i++) {
+          const at = k => (i + k >= 0 && i + k < size) ? line[i + k] : false;
+          if (finder.every((f, k) => at(k) === !!f) || finder.every((f, k) => at(10 - k) === !!f)) p += 40;
+        }
+      });
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+        if (m[y][x]) dark++;
+        if (x < size - 1 && y < size - 1 && m[y][x] === m[y][x + 1] && m[y][x] === m[y + 1][x] && m[y][x] === m[y + 1][x + 1]) p += 3;
+      }
+      const total = size * size;
+      p += (Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1) * 10;
+      return p;
+    };
+    let best = 0, bestP = Infinity;
+    for (let k = 0; k < 8; k++) {
+      applyMask(k); drawFormat(k);
+      const p = penalty();
+      if (p < bestP) { bestP = p; best = k; }
+      applyMask(k);
+    }
+    applyMask(best); drawFormat(best);
+    return m;
   };
 
   // Real sharing: the native share sheet where the OS/browser supports it
@@ -5547,6 +5789,7 @@ class Component extends DCLogic {
       if (s.badgeDetail != null) { this.setState({badgeDetail:null}); return; }
       if (s.devNav) { this.setState({devNav:false}); return; }
       if (s.share) { this.setState({share:false}); return; }
+      if (s.appShare) { this.closeAppShare(); return; }
       if (s.complete) { this.setState({screen:"home", complete:false, practiceRef:null}); return; }
       if (s.showOnboarding) { this.skipOnboarding(); return; }
     };
@@ -7028,6 +7271,23 @@ class Component extends DCLogic {
       goHome: () => this.setState({screen:"home", complete:false, practiceRef: null}),
       goResults: () => this.setState({screen:"results", complete:false}),
       openShare: () => this.setState({share:true}),
+      showAppShare: s.appShare,
+      openAppShare: this.openAppShare,
+      closeAppShare: this.closeAppShare,
+      toggleAppShareQr: this.toggleAppShareQr,
+      copyAppLink: this.copyAppLink,
+      nativeShareApp: this.nativeShareApp,
+      canNativeShare: typeof navigator !== "undefined" && !!navigator.share,
+      appShareUrl: s.appShare ? this.appUrl() : "",
+      appShareShowQr: !!s.appShareQr,
+      // Rendered as an SVG data-URL background: binding the SVG's own
+      // viewBox/d attributes makes the browser log parse errors on the raw
+      // {{ }} text before the runtime fills them in.
+      appShareQrStyle: "width:min(240px,64vw);aspect-ratio:1;border-radius:12px;background:#fff " + (s.appShare && s.appShareQr ? "url(\"" + this.appQr().src + "\")" : "none") + " center/100% 100% no-repeat;image-rendering:pixelated",
+      appShareQrAlt: "QR code for " + (s.appShare ? this.appUrl() : "the app"),
+      appShareQrLabel: s.appShareQr ? "Hide QR code" : "Show QR code",
+      appShareQrBtnStyle: "border:1px solid " + (s.appShareQr ? "var(--orange)" : "var(--line)") + ";background:" + (s.appShareQr ? "var(--orange-soft)" : "var(--card)") + ";color:" + (s.appShareQr ? "var(--orange-ink)" : "var(--ink)") + ";font:800 16px Figtree,sans-serif;padding:14px 16px;border-radius:14px;cursor:pointer;display:flex;align-items:center;gap:12px;text-align:left",
+      appCopyLabel: s.appLinkCopied === "yes" ? "Link copied!" : s.appLinkCopied === "no" ? "Couldn't copy — long-press the link above" : "Copy link",
       closeShare: () => this.setState({share:false}),
       doShare: this.doShare,
       shareButtonLabel: s.shareCopied ? "Copied to clipboard!" : "Share",
