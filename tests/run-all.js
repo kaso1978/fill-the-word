@@ -18,6 +18,7 @@ const SUITES = [
   require('./input-modes'),
   require('./mobile'),
   require('./onboarding'),
+  require('./share'),
 ];
 
 (async () => {
